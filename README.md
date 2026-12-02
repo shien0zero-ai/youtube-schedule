@@ -27,6 +27,17 @@
 
 ターミナルからは `npm run codespaces:open` でも実行でき、必要に応じて `-- --codespace 名前 --port 3001` を付けられます。接続は手元のループバックアドレスに限られ、GitHub 側のポート公開設定は使いません。Codespaces の稼働時間と保存容量には通常の無料枠や予算設定が適用されます。[Codespaces の無料枠](https://docs.github.com/ja/codespaces/troubleshooting/troubleshooting-included-usage)
 
+#### 毎日0時に配信URLを自動取得する
+
+GitHub Actions の「配信日和の毎日更新」は、日本時間の毎日0時に既存の Codespace を起動し、配信日和に配信情報の更新を依頼します。取得したURLは、いつも使っている Codespace の保存データに追加・更新され、配信の状態に応じて「過去の配信」「配信中」「今後の配信」に表示されます。
+
+1. 履歴を保存している Codespace で最新の `main` を取り込みます。SSH 未設定の場合は **Codespaces: Rebuild Container** を一度実行します。
+2. Codespace を所有する GitHub アカウントで、有効期限付きの **Personal access token (classic)** を `codespace` 権限で作成します。[GitHub のトークン作成画面](https://github.com/settings/tokens/new?scopes=codespace)
+3. リポジトリの **Settings → Secrets and variables → Actions** を開き、**Secrets** に `HAISHIN_CODESPACES_TOKEN` としてトークンを登録します。**Variables** に `HAISHIN_CODESPACE` として、履歴を保存している既存の Codespace の名前を登録します。[Actions の設定画面](https://github.com/shien0zero-ai/youtube-schedule/settings/secrets/actions)
+4. **Actions → 配信日和の毎日更新 → Run workflow** で一度確認できます。ログには更新時刻、状態別の件数、取得元の警告件数が表示されます。
+
+ジョブは同じサーバーを使い、Codespace の停止は既存のアイドルタイムアウト設定に任せます。GitHub の混雑時は0時の実行が遅れることがあります。公開リポジトリに60日間活動がない場合は定期実行が無効になるので、Actions から再度有効にしてください。[GitHub Actions の定期実行](https://docs.github.com/ja/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+
 #### ブラウザ・スマートフォン
 
 配信日和の画面下の「起動用 HTML をダウンロード」から、使用中の Codespace 専用の起動ファイルを保存できます。ファイル内の「配信日和を開く」で GitHub の起動画面へ進みます。サインインや再開の確認が出たら GitHub の画面で操作します。Codespace の起動時にサーバーが自動で立ち上がり、ポート自動転送時に配信日和をブラウザで開く設定です。アプリのタブが開かない場合は「アプリを直接開く」か、Codespaces の **Ports → 配信日和（3000）→ Open in Browser** を使います。対応ブラウザから `https://CODESPACE-NAME.github.dev/` をブックマークして開くこともできます。[GitHub の再開手順](https://docs.github.com/ja/codespaces/developing-in-a-codespace/opening-an-existing-codespace)

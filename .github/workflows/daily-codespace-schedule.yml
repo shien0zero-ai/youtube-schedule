@@ -1,0 +1,31 @@
+name: 配信日和の毎日更新
+
+on:
+  schedule:
+    - cron: '0 15 * * *' # 日本時間の毎日 00:00
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-codespace-schedule
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Codespace を起動して配信URLを保存
+        env:
+          GH_TOKEN: ${{ secrets.HAISHIN_CODESPACES_TOKEN }}
+          HAISHIN_CODESPACE: ${{ vars.HAISHIN_CODESPACE }}
+        run: node scripts/sync-codespace-schedule.mjs

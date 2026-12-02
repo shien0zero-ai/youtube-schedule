@@ -157,7 +157,7 @@ function commandError(result, action) {
   return new Error(`${action}に失敗しました${status ? `。（HTTP ${status}）` : '。'}`);
 }
 
-async function runGh(args, { action, signal, timeout = 20000, acceptConflict = false }) {
+export async function runGh(args, { action, signal, timeout = 20000, acceptConflict = false }) {
   signal.throwIfAborted();
   const deadline = AbortSignal.timeout(timeout);
   const command = startGh(args);
@@ -235,7 +235,7 @@ function openBrowser(url) {
   browser.unref();
 }
 
-async function waitForCodespace({ name, state }, { gh, signal, pause, log }) {
+export async function waitForCodespace({ name, state }, { gh = runGh, signal, pause = sleep, log = console.log }) {
   const deadline = AbortSignal.timeout(180000);
   const waitSignal = AbortSignal.any([signal, deadline]);
   const endpoint = `/user/codespaces/${name}`;
@@ -278,15 +278,19 @@ async function waitForApp(port, name, signal, probe, pause) {
   }
 }
 
+export async function findCodespace(codespace, { gh = runGh, signal }) {
+  const list = await gh(['codespace', 'list', '--repo', repository, '--limit', '100', '--json', 'name,repository,state'],
+    { action: 'Codespace 一覧の取得', signal });
+  return selectCodespace(list, codespace);
+}
+
 export async function launchCodespace({ codespace, port }, {
   gh = runGh, forward = startGh, probe = isAppReady, portFree = isPortFree, browser = openBrowser,
   signal = new AbortController().signal, pause = sleep, log = console.log,
 } = {}) {
   signal.throwIfAborted();
   log('GitHub CLI から Codespace を確認しています…');
-  const list = await gh(['codespace', 'list', '--repo', repository, '--limit', '100', '--json', 'name,repository,state'],
-    { action: 'Codespace 一覧の取得', signal });
-  const selected = selectCodespace(list, codespace);
+  const selected = await findCodespace(codespace, { gh, signal });
   const url = `http://${loopback}:${port}/`;
   const ready = await probe(port, selected.name, { signal });
   signal.throwIfAborted();
