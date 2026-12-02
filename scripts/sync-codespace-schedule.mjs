@@ -7,12 +7,12 @@ try {
   if (!codespace) throw new Error('Actions の変数 HAISHIN_CODESPACE に既存の Codespace の名前を登録してください。');
 
   const script = await readFile(new URL('./refresh-codespace-schedule.sh', import.meta.url), 'utf8');
-  // SSH receives one command string, so quote the checked-out shell script as one argument.
-  const command = `bash -c '${script.replaceAll("'", "'\\''")}'`;
   const signal = AbortSignal.timeout(7 * 60 * 1000);
   const selected = await findCodespace(codespace, { signal });
   await waitForCodespace(selected, { signal });
 
+  // Preserve the launcher identity even when SSH omits Codespaces environment variables.
+  const command = `CODESPACES=true CODESPACE_NAME=${selected.name} bash -c '${script.replaceAll("'", "'\\''")}'`;
   console.log('Codespace 内で配信日和を起動し、ホロジュールと登録チャンネルを更新しています。');
   const report = await runGh([
     'codespace', 'ssh', '-c', selected.name, '--', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20',

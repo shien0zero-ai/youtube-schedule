@@ -31,7 +31,7 @@
 
 GitHub Actions の「配信日和の毎日更新」は、日本時間の毎日0時に既存の Codespace を起動し、配信日和に配信情報の更新を依頼します。取得したURLは、いつも使っている Codespace の保存データに追加・更新され、配信の状態に応じて「過去の配信」「配信中」「今後の配信」に表示されます。
 
-1. 履歴を保存している Codespace で最新の `main` を取り込みます。SSH 未設定の場合は **Codespaces: Rebuild Container** を一度実行します。
+1. 履歴を保存している Codespace にワンクリック起動用の SSH 設定を適用済みなら、その Codespace を使います。未設定の場合は最新の `main` を取り込み、**Codespaces: Rebuild Container** を一度実行します。
 2. Codespace を所有する GitHub アカウントで、有効期限付きの **Personal access token (classic)** を `codespace` 権限で作成します。[GitHub のトークン作成画面](https://github.com/settings/tokens/new?scopes=codespace)
 3. リポジトリの **Settings → Secrets and variables → Actions** を開き、**Secrets** に `HAISHIN_CODESPACES_TOKEN` としてトークンを登録します。**Variables** に `HAISHIN_CODESPACE` として、履歴を保存している既存の Codespace の名前を登録します。[Actions の設定画面](https://github.com/shien0zero-ai/youtube-schedule/settings/secrets/actions)
 4. **Actions → 配信日和の毎日更新 → Run workflow** で一度確認できます。ログには更新時刻、状態別の件数、取得元の警告件数が表示されます。
